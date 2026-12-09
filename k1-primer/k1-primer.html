@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前置读物：K1 / OntoGraph / FastGPT 是什么</title>
+<style>
+  :root{--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--line:#e2e8f0;--line2:#f1f5f9;--bg:#f8fafc;
+    --accent:#2563eb;--accent-soft:#eff6ff;--ok:#047857;--ok-soft:#ecfdf5;--warn:#b45309;--warn-soft:#fffbeb;
+    --bad:#b91c1c;--bad-soft:#fef2f2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  .cover{padding:64px 52px 38px;border-bottom:1px solid var(--line);background:radial-gradient(860px 340px at 6% -14%,#eff6ff 0%,#fff 62%)}
+  .kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  .cover h1{font-size:32px;line-height:1.26;letter-spacing:-.8px;margin:14px 0 12px;font-weight:800}
+  .cover .lede{font-size:15.5px;color:var(--ink2);max-width:780px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 40px 70px}
+  h2{font-size:21px;letter-spacing:-.4px;margin:52px 0 10px;font-weight:750;line-height:1.35}
+  h2 .num{display:inline-block;min-width:34px;color:var(--accent)}
+  h3{font-size:16px;margin:26px 0 8px;font-weight:700}
+  .sub{font-size:14.2px;color:var(--ink2);margin:0 0 14px}
+  p{margin:9px 0} ul,ol{margin:8px 0 12px 20px;padding:0} li{margin:4px 0}
+  code{font-family:var(--mono);font-size:12.4px;background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#334155}
+  table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13.4px}
+  th{text-align:left;font-size:11.2px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-weight:700;padding:0 11px 8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 11px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+  td:first-child{color:var(--ink);font-weight:600}
+  figure{margin:18px 0 22px} .canvas{border:1px solid var(--line);border-radius:14px;background:#fff;padding:6px}
+  figcaption{font-size:12.2px;color:var(--ink3);margin-top:9px}
+  .note{border-left:2px solid var(--accent);background:#fbfdff;padding:12px 16px;margin:16px 0;border-radius:0 10px 10px 0;font-size:13.8px;color:var(--ink2)}
+  .note b{color:var(--ink)} .note.warn{border-left-color:#f59e0b;background:#fffdf5}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0;background:#fcfdff}
+  .box .h{font-size:11.2px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:800;margin-bottom:5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+  .step{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+  .step .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;font-weight:800;text-align:center;line-height:22px}
+  .step .t{font-size:13.6px;color:var(--ink2)}
+  .step .t b{color:var(--ink)}
+  footer{border-top:1px solid var(--line);margin-top:48px;padding:18px 0 30px;font-size:12px;color:var(--ink3)}
+  @media (max-width:900px){.wrap,.cover{padding-left:20px;padding-right:20px}.two{grid-template-columns:1fr}}
+  @media print{body{font-size:11.6px}.cover{padding:0 0 14px;background:#fff}figure,table{page-break-inside:avoid}h2{page-break-after:avoid}}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="kicker">知识底座 K1 · 前置读物</div>
+  <h1>三分钟搞懂：K1、OntoGraph、FastGPT 分别是什么</h1>
+  <p class="lede">这份文档不写代码，只解决一件事：<b>把产品和概念讲明白</b>。看完你应该能回答：这三个系统各干什么、K1 的架构长什么样、Agent / Skill / MCP 到底是什么、FastGPT 里分别有什么。</p>
+  <div class="chips">
+    <span class="chip">给 <b>非技术/初次接触</b> 的人</span>
+    <span class="chip">参考 <b>K1 develop@84ab50055 · FastGPT v4.13</b></span>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- 1 -->
+<h2><span class="num">01</span>三者是什么关系（一张图）</h2>
+
+<figure><div class="canvas">
+<svg viewBox="0 0 1000 260" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <defs><marker id="P1" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker></defs>
+
+  <rect x="20" y="60" width="230" height="120" rx="12" fill="#fff" stroke="#e2e8f0"/>
+  <text x="36" y="88" font-size="14" font-weight="800">FastGPT</text>
+  <text x="36" y="110" font-size="11" fill="#475569">开源的知识库 + 应用平台</text>
+  <text x="36" y="130" font-size="11" fill="#475569">客户在里面建库、传文档、</text>
+  <text x="36" y="148" font-size="11" fill="#475569">配“应用”（对话/工作流）</text>
+  <text x="36" y="170" font-size="10" fill="#94a3b8">= 内容从哪来</text>
+
+  <rect x="380" y="40" width="250" height="160" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="396" y="68" font-size="14" font-weight="800" fill="#1e3a8a">K1 知识底座</text>
+  <text x="396" y="90" font-size="11" fill="#334155">统一管理知识 + 问答 + 对外接口</text>
+  <text x="396" y="110" font-size="11" fill="#334155">把多个来源的知识收进来、</text>
+  <text x="396" y="128" font-size="11" fill="#334155">建图、检索、回答，并开放给</text>
+  <text x="396" y="146" font-size="11" fill="#334155">别的系统调用</text>
+  <text x="396" y="170" font-size="10" fill="#2563eb">= 知识在这里被“加工与使用”</text>
+
+  <rect x="760" y="60" width="220" height="120" rx="12" fill="#fff" stroke="#e2e8f0"/>
+  <text x="776" y="88" font-size="14" font-weight="800">OntoGraph</text>
+  <text x="776" y="110" font-size="11" fill="#475569">建图与图谱检索引擎</text>
+  <text x="776" y="130" font-size="11" fill="#475569">把文档变成“实体+关系”的图，</text>
+  <text x="776" y="148" font-size="11" fill="#475569">回答需要串关系的问题</text>
+  <text x="776" y="170" font-size="10" fill="#94a3b8">= 干重活的引擎</text>
+
+  <g stroke="#94a3b8" stroke-width="1.2" fill="none" marker-end="url(#P1)">
+    <path d="M250,120 L376,120"/>
+    <path d="M630,120 L756,120"/>
+  </g>
+  <text x="258" y="112" font-size="9.8" fill="#64748b">连接器同步过来</text>
+  <text x="644" y="112" font-size="9.8" fill="#64748b">建图 / 检索</text>
+
+  <rect x="380" y="220" width="250" height="30" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="505" y="240" font-size="10.6" fill="#475569" text-anchor="middle">对外：MCP / REST → 别的 Agent</text>
+  <path d="M505,200 L505,218" stroke="#94a3b8" stroke-width="1.2" fill="none" marker-end="url(#P1)"/>
+</svg>
+</div>
+<figcaption>一句话：<b>FastGPT 是“内容的来源”，K1 是“知识与问答的中枢”，OntoGraph 是“让它更聪明的引擎”。</b></figcaption>
+</figure>
+
+<!-- 2 -->
+<h2><span class="num">02</span>各自给客户什么功能</h2>
+
+<table>
+  <thead><tr><th style="width:110px">系统</th><th style="width:270px">客户拿到什么</th><th>典型使用场景</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>FastGPT</b></td>
+      <td>一个能自己建知识库、自己配“应用”的平台；带网页界面，可私有化部署</td>
+      <td>客服知识库、内部文档问答、配一个工作流把问答接到业务里</td>
+    </tr>
+    <tr>
+      <td><b>K1 知识底座</b></td>
+      <td>把<b>多个来源</b>的知识统一收进来（含 FastGPT）、统一解析、统一问答；并把能力<b>开放给别的系统</b>（API / MCP）</td>
+      <td>一个企业有好几个知识库/系统，想统一问；或想把知识能力嵌进自家产品</td>
+    </tr>
+    <tr>
+      <td><b>OntoGraph</b></td>
+      <td>不直接面对客户；它把文档变成“图”（谁和谁有关系），回答需要跨文档、串联关系的问题</td>
+      <td>“A 产品的负责人之前参与过哪些项目”这类需要顺藤摸瓜的问题</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note"><b>为什么需要 K1，而不是直接用 FastGPT</b>：FastGPT 擅长“一个库 + 一个应用”；但企业往往有<b>很多库、很多来源</b>，还要求<b>统一权限、统一检索、对外开放</b>。K1 干的就是这层“中枢”的活。</div>
+
+<!-- 3 -->
+<h2><span class="num">03</span>K1 的架构：两层看就懂了</h2>
+<p class="sub">K1 不是从零写的——它<b>建在一个叫 Onyx 的开源项目上</b>，再加了自己的一层。所以看架构要分两层。</p>
+
+<figure><div class="canvas">
+<svg viewBox="0 0 1000 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <!-- 上层 K1 -->
+  <rect x="20" y="20" width="960" height="110" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="36" y="44" font-size="11.4" font-weight="800" fill="#1e3a8a">① K1 自研层（我们自己写的，约 2.3 万行）</text>
+  <g font-size="10.6">
+    <rect x="36" y="56" width="180" height="52" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="46" y="76" font-weight="700">FastGPT 连接器</text><text x="46" y="94" fill="#64748b">把 FastGPT 的库搬进来</text>
+    <rect x="228" y="56" width="170" height="52" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="238" y="76" font-weight="700">IR 统一表示</text><text x="238" y="94" fill="#64748b">解析后的标准格式</text>
+    <rect x="410" y="56" width="180" height="52" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="420" y="76" font-weight="700">OG 控制面</text><text x="420" y="94" fill="#64748b">管库/版本/建图/发布</text>
+    <rect x="602" y="56" width="170" height="52" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="612" y="76" font-weight="700">插件 SDK</text><text x="612" y="94" fill="#64748b">可替换检索排序</text>
+    <rect x="784" y="56" width="180" height="52" rx="8" fill="#fff" stroke="#bfdbfe"/><text x="794" y="76" font-weight="700">MCP 服务端</text><text x="794" y="94" fill="#64748b">把能力开放出去</text>
+  </g>
+
+  <!-- 下层 Onyx -->
+  <rect x="20" y="146" width="960" height="110" rx="12" fill="#f8fafc"/>
+  <text x="36" y="170" font-size="11.4" font-weight="800" fill="#475569">② Onyx 底座（开源项目原样，我们没改）</text>
+  <g font-size="10.6">
+    <rect x="36" y="182" width="150" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="46" y="202" font-weight="700">网页界面</text><text x="46" y="220" fill="#64748b">Next.js</text>
+    <rect x="198" y="182" width="150" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="208" y="202" font-weight="700">API 服务</text><text x="208" y="220" fill="#64748b">FastAPI</text>
+    <rect x="360" y="182" width="170" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="370" y="202" font-weight="700">后台任务</text><text x="370" y="220" fill="#64748b">Celery（解析/建图）</text>
+    <rect x="542" y="182" width="150" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="552" y="202" font-weight="700">数据库</text><text x="552" y="220" fill="#64748b">Postgres / Redis</text>
+    <rect x="704" y="182" width="130" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="714" y="202" font-weight="700">对象存储</text><text x="714" y="220" fill="#64748b">原文文件</text>
+    <rect x="846" y="182" width="118" height="52" rx="8" fill="#fff" stroke="#e2e8f0"/><text x="856" y="202" font-weight="700">模型服务</text><text x="856" y="220" fill="#64748b">向量/推理</text>
+  </g>
+  <text x="20" y="286" font-size="10.4" fill="#94a3b8">理解方式：<tspan font-weight="700" fill="#475569">Onyx 提供“骨架与器官”，K1 在其上加“接数据、统一格式、管建图、能对外”四件事。</tspan></text>
+</svg>
+</div>
+<figcaption>所以别人问“K1 的架构”，你可以答：<b>底层是 Onyx（开源），上层是我们自研的接入与开放能力。</b></figcaption>
+</figure>
+
+<!-- 4 -->
+<h2><span class="num">04</span>K1 的整体流程 + 怎么用</h2>
+
+<h3>4.1 一份文档进来后发生什么</h3>
+<div class="step"><div class="n">1</div><div class="t"><b>进入</b>：客户上传，或从 FastGPT 定时同步过来</div></div>
+<div class="step"><div class="n">2</div><div class="t"><b>解析</b>：交给 P2T 把 PDF/Word 变成文本（扫描件会 OCR）</div></div>
+<div class="step"><div class="n">3</div><div class="t"><b>统一表示</b>：转成 IR 标准格式（不管原来是 pdf 还是 faq）</div></div>
+<div class="step"><div class="n">4</div><div class="t"><b>记账</b>：登记到知识库、生成版本</div></div>
+<div class="step"><div class="n">5</div><div class="t"><b>建图</b>：OntoGraph 抽实体与关系，产出一次“发布版本”</div></div>
+<div class="step"><div class="n">6</div><div class="t"><b>可查</b>：发布后即可被检索；用户提问 → 检索 → 生成答案 + 引用</div></div>
+
+<h3>4.2 客户怎么用（最简单的 5 步）</h3>
+<div class="step"><div class="n">1</div><div class="t">登录 K1 → 新建一个<b>知识库</b></div></div>
+<div class="step"><div class="n">2</div><div class="t">上传文件（或配置从 FastGPT 同步）</div></div>
+<div class="step"><div class="n">3</div><div class="t">等它<b>解析 + 建图</b>完成（页面有进度）</div></div>
+<div class="step"><div class="n">4</div><div class="t">在对话框里提问，看答案与<b>引用来源</b></div></div>
+<div class="step"><div class="n">5</div><div class="t">（可选）把能力<b>开放出去</b>：生成一个 key，让 FastGPT 或别的系统来调</div></div>
+
+<!-- 5 -->
+<h2><span class="num">05</span>FastGPT 的架构 + 怎么用</h2>
+
+<h3>5.1 它里面有什么</h3>
+<table>
+  <thead><tr><th style="width:150px">组成</th><th>说明</th><th style="width:220px">你可以把它想成</th></tr></thead>
+  <tbody>
+    <tr><td>数据集（Dataset）</td><td>一个知识库；可来自手动上传、文件夹、网站、飞书、语雀、API、外部文件</td><td>一个“文件夹柜子”</td></tr>
+    <tr><td>集合（Collection）</td><td>库里的一条内容（一个文件/一个网页）</td><td>柜子里的一个文件夹</td></tr>
+    <tr><td>数据（Data）</td><td>切片：按字数切块，或做成“问答对（QA）”</td><td>文件夹里的卡片</td></tr>
+    <tr><td>向量化</td><td>把切片变成可搜索的数字指纹</td><td>给卡片建索引</td></tr>
+    <tr><td>应用（App）</td><td>对话型 / 工作流型；可挂知识库、挂工具、挂 MCP</td><td>一个能回答问题的“机器人”</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 FastGPT 的流程 + 怎么用</h3>
+<div class="two">
+  <div class="box">
+    <div class="h">流程（后台发生的事）</div>
+    <div class="step"><div class="n">1</div><div class="t">建数据集（选来源类型）</div></div>
+    <div class="step"><div class="n">2</div><div class="t">导入内容 → 生成集合</div></div>
+    <div class="step"><div class="n">3</div><div class="t">训练：切片 或 问答对</div></div>
+    <div class="step"><div class="n">4</div><div class="t">向量化入库</div></div>
+    <div class="step"><div class="n">5</div><div class="t">建应用，引用知识库</div></div>
+  </div>
+  <div class="box">
+    <div class="h">客户怎么用（5 步）</div>
+    <div class="step"><div class="n">1</div><div class="t">新建知识库，上传文档</div></div>
+    <div class="step"><div class="n">2</div><div class="t">点“训练”，等切片与向量化</div></div>
+    <div class="step"><div class="n">3</div><div class="t">新建应用，选“关联知识库”</div></div>
+    <div class="step"><div class="n">4</div><div class="t">在调试页提问，看效果</div></div>
+    <div class="step"><div class="n">5</div><div class="t">发布 → 拿到分享链接或 API</div></div>
+  </div>
+</div>
+
+<!-- 6 -->
+<h2><span class="num">06</span>三个名词：Agent / Skill / MCP</h2>
+<p class="sub">别背定义，先记三个比喻。</p>
+
+<div class="box">
+  <div class="h">Agent（智能体）= 一个会自己决定“下一步做什么”的员工</div>
+  <p style="margin:6px 0;font-size:13.6px">你给它一个目标，它自己判断：先查知识库？还是先算一下？还是再问一句？<b>它不需要你写死每一步。</b></p>
+  <p style="margin:6px 0;font-size:13.4px;color:#475569">对照：<b>工作流（Workflow）</b>= 你把每一步画好，它照着走，不会自己变通。</p>
+</div>
+
+<div class="box">
+  <div class="h">Skill（技能）= 一个打包好的“能力包”，装上就会</div>
+  <p style="margin:6px 0;font-size:13.6px">像手机 App：里面有说明书（提示词）、可能带资料文件、也可能带几个工具。<b>装一个 = 多会一件事。</b>可以分享给别人。</p>
+</div>
+
+<div class="box">
+  <div class="h">MCP（Model Context Protocol）= 一个标准插座</div>
+  <p style="margin:6px 0;font-size:13.6px">以前每个工具一种接口，现在统一成“插上就能用”。<b>提供工具的一方叫 MCP Server，用工具的一方叫 MCP Client。</b></p>
+  <p style="margin:6px 0;font-size:13.4px;color:#475569">例子：K1 把自己的“查知识库/问答”做成 MCP Server，FastGPT 作为 Client 插上去，就能调 K1。</p>
+</div>
+
+<table>
+  <thead><tr><th style="width:110px">名词</th><th style="width:150px">一句话</th><th>类比</th></tr></thead>
+  <tbody>
+    <tr><td><b>Agent</b></td><td>会自主决定步骤的执行者</td><td>员工</td></tr>
+    <tr><td><b>Skill</b></td><td>打包好的能力（含说明/文件/工具）</td><td>手机 App</td></tr>
+    <tr><td><b>MCP</b></td><td>调工具的标准协议</td><td>USB-C 插座</td></tr>
+    <tr><td>工具（Tool）</td><td>Agent 能干的具体动作，如“搜索”“打开网页”</td><td>插座上插的具体设备</td></tr>
+  </tbody>
+</table>
+
+<!-- 7 -->
+<h2><span class="num">07</span>FastGPT 里分别有什么</h2>
+
+<table>
+  <thead><tr><th style="width:120px">概念</th><th style="width:110px">FastGPT 里有吗</th><th>它对应的是什么</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>Agent</b></td>
+      <td>有，但不叫这个名字</td>
+      <td>就是它建出来的<b>应用</b>：<code>simple</code>（简易对话）、<code>workflow</code>（工作流，能自主调工具的对话节点）。你建一个应用 = 造一个 Agent</td>
+    </tr>
+    <tr>
+      <td><b>Skill</b></td>
+      <td><b>没有</b></td>
+      <td>它没有“技能包”这个概念。最接近的是<b>插件/工具</b>（<code>plugin</code> / <code>tool</code>）——单个能力，不是打包的技能</td>
+    </tr>
+    <tr>
+      <td><b>MCP</b></td>
+      <td>有（<b>只作客户端</b>）</td>
+      <td><b>工具集</b>（<code>toolSet</code>，代码注释就写着 <code>// 'mcp'</code>）：填一个 MCP 地址 + 一个鉴权头，就能把外部 MCP Server 的工具拉进来。另有 <code>httpToolSet</code> 接自定义 HTTP 工具</td>
+    </tr>
+    <tr>
+      <td>工具（Tool）</td>
+      <td>有</td>
+      <td><code>plugin</code>（插件）/ <code>tool</code>（工具）——单个可调用的动作</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note warn"><b>重要区别</b>：FastGPT 只能“<b>用别人的 MCP 工具</b>”（作客户端），<b>它自己不能作为 MCP Server 被调</b>。而 K1 两边都做：既能用别人的（V07-02），也能被别人用（V07-04）。</div>
+
+<!-- 8 -->
+<h2><span class="num">08</span>一张对照表：同一个概念，三家各叫什么</h2>
+<table>
+  <thead><tr><th style="width:150px">概念</th><th style="width:200px">K1（自研 + Onyx）</th><th style="width:200px">Onyx 原名</th><th>FastGPT</th></tr></thead>
+  <tbody>
+    <tr><td>智能体</td><td>助手（persona）</td><td>Persona</td><td>应用（simple / workflow）</td></tr>
+    <tr><td>技能包</td><td>Skill（可分享、可带文件）</td><td>Skill</td><td><b>无</b></td></tr>
+    <tr><td>工具</td><td>Tool（内置 14 类）</td><td>Tool</td><td>插件 / 工具（plugin / tool）</td></tr>
+    <tr><td>MCP 服务端</td><td>有（<code>/mcp</code>，默认关）</td><td>MCP Server</td><td><b>无</b></td></tr>
+    <tr><td>MCP 客户端</td><td>有</td><td>MCP Client</td><td>有（工具集 toolSet）</td></tr>
+    <tr><td>知识库</td><td>知识库 / OG 数据集</td><td>Document Set</td><td>数据集（Dataset）</td></tr>
+    <tr><td>数据接入</td><td>连接器（自研 FastGPT 连接器）</td><td>Connector</td><td>数据集来源类型</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>看这张表你就懂了 V07-04 在干什么</b>：K1 要把「助手 / 知识库 / 问答」这三样，通过 <b>MCP</b> 这个标准插座，开放给 FastGPT 里的“应用（Agent）”使用。<br>
+  FastGPT 那边只需要做一件事：<b>加一个 MCP 工具集，填 K1 的地址 + 一个 key</b>。
+</div>
+
+<footer>
+  口径：本文为科普性说明，技术细节见《V07-04 开放能力（自研视角）》。<br>
+  依据：K1 <code>k1-base develop@84ab50055</code>；FastGPT 内部镜像 v4.13.2（<code>packages/global/core/{app,dataset}/constants.ts</code>）。
+</footer>
+
+</div>
+</body>
+</html>
